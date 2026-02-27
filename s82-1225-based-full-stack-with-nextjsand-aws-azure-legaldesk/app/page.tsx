@@ -12,7 +12,7 @@ export default function HomePage() {
           <span className="font-semibold text-lg">LegalDesk</span>
         </div>
 
-        
+
       </header>
 
       {/* ================= HERO ================= */}
@@ -43,7 +43,13 @@ export default function HomePage() {
             Login →
           </Link>
           <Link
-            href="/about"
+            href="/register"
+            className="rounded-lg bg-green-600 px-7 py-3 text-white font-semibold hover:bg-green-700"
+          >
+            Sign Up →
+          </Link>
+          <Link
+            href="#features"
             className="rounded-lg border px-7 py-3 font-semibold hover:bg-gray-50"
           >
             Learn More
@@ -62,7 +68,7 @@ export default function HomePage() {
       </div>
 
       {/* ================= FEATURES ================= */}
-      <section className="max-w-6xl mx-auto px-6 py-24">
+      <section id="features" className="max-w-6xl mx-auto px-6 py-24">
         <div className="text-center mb-16">
           <h2 className="text-3xl font-bold">
             Powerful Features for Modern Legal Practice
