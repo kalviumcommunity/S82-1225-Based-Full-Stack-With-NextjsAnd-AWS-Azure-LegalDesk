@@ -14,12 +14,12 @@ interface CaseItem {
     createdAt: string;
 }
 
-const STATUS_COLORS: Record<string, string> = {
-    Filed: "bg-blue-100 text-blue-800",
-    "Pending Hearing": "bg-yellow-100 text-yellow-800",
-    "Arguments Concluded": "bg-purple-100 text-purple-800",
-    "Judgment Reserved": "bg-orange-100 text-orange-800",
-    Closed: "bg-gray-100 text-gray-800",
+const STATUS_STYLES: Record<string, { bg: string; text: string }> = {
+    Filed: { bg: "bg-oceanic-noir/5", text: "text-oceanic-noir/60" },
+    "Pending Hearing": { bg: "bg-nocturnal/10", text: "text-nocturnal" },
+    "Arguments Concluded": { bg: "bg-nocturnal/10", text: "text-nocturnal" },
+    "Judgment Reserved": { bg: "bg-forsytha/15", text: "text-forsytha" },
+    Closed: { bg: "bg-mystic-mint", text: "text-nocturnal" },
 };
 
 export default function RecentCases() {
@@ -34,7 +34,7 @@ export default function RecentCases() {
                 });
                 if (res.ok) {
                     const data = await res.json();
-                    setCases(data.slice(0, 5)); // Show top 5
+                    setCases(data.slice(0, 5));
                 }
             } catch (err) {
                 console.error(err);
@@ -44,36 +44,53 @@ export default function RecentCases() {
     }, [user]);
 
     return (
-        <section className="bg-white rounded-xl shadow-sm p-5">
-            <div className="flex items-center justify-between mb-4">
-                <h2 className="font-bold text-lg text-gray-900">📁 Recent Cases</h2>
-                <Link href="/Dashboard/cases" className="text-blue-600 text-sm hover:underline font-medium">
+        <section className="ld-card">
+            <div className="flex items-center justify-between mb-5">
+                <h2 className="font-semibold text-base text-oceanic-noir">Recent Cases</h2>
+                <Link href="/Dashboard/cases" className="text-nocturnal text-xs font-medium hover:text-nocturnal-dark transition">
                     View All →
                 </Link>
             </div>
+
             {cases.length === 0 ? (
-                <p className="text-gray-400 text-sm">No cases yet. Create your first case!</p>
+                <div className="text-center py-10">
+                    <p className="text-4xl mb-3">📂</p>
+                    <p className="font-medium text-oceanic-noir">No cases yet</p>
+                    <p className="text-muted text-sm mt-1 mb-5">Get started by creating your first legal matter.</p>
+                    <Link
+                        href="/Dashboard/cases/new"
+                        className="inline-flex items-center gap-2 bg-nocturnal text-white rounded-lg px-5 py-2.5 font-semibold text-sm shadow-md hover:bg-nocturnal-dark active:scale-[0.98] transition"
+                    >
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                            <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                        </svg>
+                        Create your first case
+                    </Link>
+                </div>
             ) : (
-                <div className="space-y-2">
-                    {cases.map((c) => (
-                        <Link
-                            key={c._id}
-                            href={`/Dashboard/cases/${c._id}`}
-                            className="flex items-center justify-between p-3 rounded-lg border border-gray-100 hover:bg-gray-50 transition block"
-                        >
-                            <div>
-                                <p className="font-medium text-sm text-gray-800">
-                                    #{c.caseNumber} — {c.clientName}
-                                </p>
-                                <p className="text-xs text-gray-500">
-                                    {c.caseType} • {c.court}
-                                </p>
-                            </div>
-                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${STATUS_COLORS[c.status]}`}>
-                                {c.status}
-                            </span>
-                        </Link>
-                    ))}
+                <div className="space-y-2.5">
+                    {cases.map((c) => {
+                        const style = STATUS_STYLES[c.status] || { bg: "bg-oceanic-noir/5", text: "text-oceanic-noir/60" };
+                        return (
+                            <Link
+                                key={c._id}
+                                href={`/Dashboard/cases/${c._id}`}
+                                className="flex items-center justify-between p-3 rounded-xl border border-[rgba(0,0,0,0.04)] hover:bg-arctic-powder transition group"
+                            >
+                                <div className="min-w-0">
+                                    <p className="font-medium text-sm text-oceanic-noir group-hover:text-nocturnal transition truncate">
+                                        #{c.caseNumber} — {c.clientName}
+                                    </p>
+                                    <p className="text-xs text-muted mt-0.5">
+                                        {c.caseType} · {c.court}
+                                    </p>
+                                </div>
+                                <span className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 ${style.bg} ${style.text}`}>
+                                    {c.status}
+                                </span>
+                            </Link>
+                        );
+                    })}
                 </div>
             )}
         </section>

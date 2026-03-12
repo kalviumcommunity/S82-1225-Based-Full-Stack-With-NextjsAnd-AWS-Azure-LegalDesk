@@ -14,16 +14,16 @@ interface AuditEntry {
     case: { _id: string; caseNumber: string; court: string; caseType: string } | null;
 }
 
-const ACTION_COLORS: Record<string, string> = {
-    "Case Created": "bg-green-100 text-green-800",
-    "Case Updated": "bg-blue-100 text-blue-800",
-    "Case Deleted": "bg-red-100 text-red-800",
-    "Status Changed": "bg-purple-100 text-purple-800",
-    "Deadline Added": "bg-cyan-100 text-cyan-800",
-    "Deadline Updated": "bg-yellow-100 text-yellow-800",
-    "Deadline Deleted": "bg-red-100 text-red-800",
-    "Deadline Completed": "bg-green-100 text-green-800",
-    "Lawyer Assigned": "bg-indigo-100 text-indigo-800",
+const ACTION_STYLES: Record<string, string> = {
+    "Case Created": "bg-mystic-mint text-nocturnal",
+    "Case Updated": "bg-nocturnal/10 text-nocturnal",
+    "Case Deleted": "bg-deep-saffron/10 text-deep-saffron",
+    "Status Changed": "bg-nocturnal/10 text-nocturnal",
+    "Deadline Added": "bg-nocturnal/10 text-nocturnal",
+    "Deadline Updated": "bg-forsytha/15 text-forsytha",
+    "Deadline Deleted": "bg-deep-saffron/10 text-deep-saffron",
+    "Deadline Completed": "bg-mystic-mint text-nocturnal",
+    "Lawyer Assigned": "bg-nocturnal/10 text-nocturnal",
 };
 
 export default function AuditTrailPage() {
@@ -51,17 +51,19 @@ export default function AuditTrailPage() {
 
     if (user?.role !== "admin" && user?.role !== "partner") {
         return (
-            <div className="bg-white rounded-xl shadow p-12 text-center">
-                <h2 className="text-xl font-bold text-gray-500">Access Denied</h2>
-                <p className="text-gray-400 mt-2">Only Admin and Partner roles can view the full audit trail.</p>
+            <div className="ld-card text-center py-16">
+                <h2 className="text-xl font-bold text-muted">Access Denied</h2>
+                <p className="text-muted mt-2">Only Admin and Partner roles can view the full audit trail.</p>
             </div>
         );
     }
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center h-64">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <div className="space-y-3">
+                {[...Array(5)].map((_, i) => (
+                    <div key={i} className="ld-skeleton h-14"></div>
+                ))}
             </div>
         );
     }
@@ -70,8 +72,8 @@ export default function AuditTrailPage() {
         <div>
             <div className="flex items-center justify-between mb-6">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-900">📋 Audit Trail</h2>
-                    <p className="text-gray-500 mt-1">
+                    <h2 className="text-2xl font-bold text-oceanic-noir tracking-tight">Audit Trail</h2>
+                    <p className="text-muted text-sm mt-1">
                         Complete log of who modified what and when
                     </p>
                 </div>
@@ -82,7 +84,7 @@ export default function AuditTrailPage() {
                 <select
                     value={filterAction}
                     onChange={(e) => setFilterAction(e.target.value)}
-                    className="border rounded-lg px-4 py-2 bg-white text-sm"
+                    className="ld-input !w-auto"
                 >
                     <option value="">All Actions</option>
                     <option value="Case Created">Case Created</option>
@@ -98,71 +100,59 @@ export default function AuditTrailPage() {
             </div>
 
             {logs.length === 0 ? (
-                <div className="bg-white rounded-xl shadow p-12 text-center">
-                    <p className="text-gray-400 text-lg">No audit logs found.</p>
+                <div className="ld-card text-center py-16">
+                    <p className="text-3xl mb-2">📜</p>
+                    <p className="text-muted text-lg">No audit logs found.</p>
                 </div>
             ) : (
-                <div className="bg-white rounded-xl shadow overflow-hidden">
+                <div className="ld-card !p-0 overflow-hidden">
                     <table className="w-full">
-                        <thead className="bg-gray-50 border-b">
-                            <tr>
-                                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
-                                    Date & Time
-                                </th>
-                                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
-                                    User
-                                </th>
-                                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
-                                    Action
-                                </th>
-                                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
-                                    Case
-                                </th>
-                                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
-                                    Field
-                                </th>
-                                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
-                                    Old Value
-                                </th>
-                                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
-                                    New Value
-                                </th>
+                        <thead>
+                            <tr className="border-b border-[rgba(0,0,0,0.06)]">
+                                <th className="text-left px-6 py-3.5 text-[11px] font-semibold text-muted uppercase tracking-wider">Date & Time</th>
+                                <th className="text-left px-6 py-3.5 text-[11px] font-semibold text-muted uppercase tracking-wider">User</th>
+                                <th className="text-left px-6 py-3.5 text-[11px] font-semibold text-muted uppercase tracking-wider">Action</th>
+                                <th className="text-left px-6 py-3.5 text-[11px] font-semibold text-muted uppercase tracking-wider">Case</th>
+                                <th className="text-left px-6 py-3.5 text-[11px] font-semibold text-muted uppercase tracking-wider">Field</th>
+                                <th className="text-left px-6 py-3.5 text-[11px] font-semibold text-muted uppercase tracking-wider">Old Value</th>
+                                <th className="text-left px-6 py-3.5 text-[11px] font-semibold text-muted uppercase tracking-wider">New Value</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody className="divide-y divide-[rgba(0,0,0,0.04)]">
                             {logs.map((log) => (
-                                <tr key={log._id} className="hover:bg-gray-50 transition">
-                                    <td className="px-6 py-3 text-sm text-gray-600">
+                                <tr key={log._id} className="hover:bg-arctic-powder transition">
+                                    <td className="px-6 py-3 text-sm text-muted">
                                         {new Date(log.timestamp).toLocaleString()}
                                     </td>
                                     <td className="px-6 py-3">
                                         <div>
-                                            <p className="text-sm font-medium text-gray-800">{log.user?.name}</p>
-                                            <p className="text-xs text-gray-400">{log.user?.role}</p>
+                                            <p className="text-sm font-medium text-oceanic-noir">{log.user?.name}</p>
+                                            <p className="text-xs text-muted capitalize">{log.user?.role}</p>
                                         </div>
                                     </td>
                                     <td className="px-6 py-3">
                                         <span
-                                            className={`px-2 py-1 rounded-full text-xs font-semibold ${ACTION_COLORS[log.action] || "bg-gray-100 text-gray-700"
-                                                }`}
+                                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
+                                                ACTION_STYLES[log.action] || "bg-oceanic-noir/5 text-oceanic-noir/60"
+                                            }`}
                                         >
                                             {log.action}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-3 text-sm text-gray-600">
+                                    <td className="px-6 py-3 text-sm text-muted">
                                         {log.case?.caseNumber || "—"}
                                     </td>
-                                    <td className="px-6 py-3 text-sm text-gray-500">{log.field || "—"}</td>
+                                    <td className="px-6 py-3 text-sm text-muted">{log.field || "—"}</td>
                                     <td className="px-6 py-3 text-sm">
                                         {log.oldValue ? (
-                                            <span className="text-red-500 line-through">{log.oldValue}</span>
+                                            <span className="text-deep-saffron/60 line-through">{log.oldValue}</span>
                                         ) : (
                                             "—"
                                         )}
                                     </td>
                                     <td className="px-6 py-3 text-sm">
                                         {log.newValue ? (
-                                            <span className="text-green-600 font-medium">{log.newValue}</span>
+                                            <span className="text-nocturnal font-medium">{log.newValue}</span>
                                         ) : (
                                             "—"
                                         )}

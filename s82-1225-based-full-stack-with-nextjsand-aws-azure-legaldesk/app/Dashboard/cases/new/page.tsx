@@ -17,49 +17,36 @@ interface CustomDeadline {
     date: string;
 }
 
-const SECTIONS = [
-    { id: 1, label: "Case Basics", icon: "📋" },
-    { id: 2, label: "Client Information", icon: "👤" },
-    { id: 3, label: "Important Dates", icon: "📅" },
-    { id: 4, label: "Assignment & Access", icon: "🔒" },
-    { id: 5, label: "Notes & Attachments", icon: "📎" },
-];
-
 export default function NewCasePage() {
     const router = useRouter();
     const { user } = useAuth();
     const [users, setUsers] = useState<UserOption[]>([]);
-    const [activeSection, setActiveSection] = useState(1);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
+    const [successToast, setSuccessToast] = useState(false);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [files, setFiles] = useState<File[]>([]);
     const [fileCategory, setFileCategory] = useState("Other");
 
     const [form, setForm] = useState({
-        // Section 1
         caseTitle: "",
         caseNumber: "",
         caseType: "Civil",
         courtType: "District Court",
         courtName: "",
         jurisdiction: "",
-        // Section 2
         clientName: "",
         clientEmail: "",
         clientPhone: "",
         clientType: "Individual",
-        // Section 3
         filingDate: "",
         nextHearingDate: "",
         statutoryDeadlineDate: "",
         customDeadlines: [] as CustomDeadline[],
-        // Section 4
         assignedLawyer: "",
         secondaryLawyer: "",
         clerkAssistant: "",
         caseVisibility: "Only Assigned",
-        // Section 5
         notes: "",
         description: "",
     });
@@ -128,7 +115,6 @@ export default function NewCasePage() {
         if (!form.clientName.trim()) errors.clientName = "Client name is required";
         if (!form.assignedLawyer) errors.assignedLawyer = "Assigned lawyer is required";
 
-        // Validate deadlines aren't before filing date
         if (form.filingDate) {
             const filing = new Date(form.filingDate);
             if (form.nextHearingDate && new Date(form.nextHearingDate) < filing) {
@@ -144,20 +130,11 @@ export default function NewCasePage() {
             }
         }
 
-        // Validate email format
         if (form.clientEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.clientEmail)) {
             errors.clientEmail = "Invalid email format";
         }
 
         setFieldErrors(errors);
-        if (Object.keys(errors).length > 0) {
-            // Jump to first section with error
-            if (errors.caseTitle || errors.caseNumber) setActiveSection(1);
-            else if (errors.clientName || errors.clientEmail) setActiveSection(2);
-            else if (errors.nextHearingDate || errors.statutoryDeadlineDate || Object.keys(errors).some((k) => k.startsWith("customDeadline")))
-                setActiveSection(3);
-            else if (errors.assignedLawyer) setActiveSection(4);
-        }
         return Object.keys(errors).length === 0;
     };
 
@@ -168,7 +145,6 @@ export default function NewCasePage() {
 
         try {
             const payload = { ...form, isDraft };
-            // Remove empty optional fields
             if (!payload.secondaryLawyer) delete (payload as Record<string, unknown>).secondaryLawyer;
             if (!payload.clerkAssistant) delete (payload as Record<string, unknown>).clerkAssistant;
 
@@ -186,7 +162,6 @@ export default function NewCasePage() {
 
             const newCase = await res.json();
 
-            // Upload files if any
             if (files.length > 0) {
                 const formData = new FormData();
                 files.forEach((f) => formData.append("files", f));
@@ -199,7 +174,11 @@ export default function NewCasePage() {
                 });
             }
 
-            router.push(`/Dashboard/cases/${newCase._id}`);
+            // Show success toast then redirect
+            setSuccessToast(true);
+            setTimeout(() => {
+                router.push(`/Dashboard/cases/${newCase._id}`);
+            }, 1500);
         } catch (err) {
             setError(err instanceof Error ? err.message : "Failed to create case");
             setSubmitting(false);
@@ -222,54 +201,57 @@ export default function NewCasePage() {
     const clerks = users.filter((u) => u.role === "clerk");
 
     return (
-        <div className="max-w-5xl mx-auto pb-24">
-            {/* Header */}
-            <div className="flex items-center gap-3 mb-6">
-                <Link href="/Dashboard/cases" className="text-gray-400 hover:text-gray-600 transition text-lg">
-                    ←
-                </Link>
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Create New Case</h1>
-                    <p className="text-gray-500 text-sm mt-0.5">Fill in all required details</p>
-                </div>
-            </div>
-
-            {/* Section Tabs */}
-            <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-xl">
-                {SECTIONS.map((s) => (
-                    <button
-                        key={s.id}
-                        onClick={() => setActiveSection(s.id)}
-                        className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition ${activeSection === s.id
-                                ? "bg-white text-blue-700 shadow-sm"
-                                : "text-gray-500 hover:text-gray-700"
-                            }`}
-                    >
-                        <span>{s.icon}</span>
-                        <span className="hidden md:inline">{s.label}</span>
-                    </button>
-                ))}
-            </div>
-
-            {/* Global Error */}
-            {error && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 flex items-center gap-3">
-                    <span className="text-red-500 text-lg">⚠</span>
-                    <p className="font-medium text-sm">{error}</p>
-                    <button onClick={() => setError("")} className="ml-auto text-red-400 hover:text-red-600">✕</button>
+        <div className="max-w-4xl mx-auto pb-28">
+            {/* ─── Success Toast ─── */}
+            {successToast && (
+                <div className="fixed top-6 right-6 z-[100] bg-nocturnal text-white px-6 py-4 rounded-xl shadow-xl flex items-center gap-3 animate-[fadeIn_0.3s_ease]">
+                    <span className="text-lg">✅</span>
+                    <div>
+                        <p className="font-semibold text-sm">Case created successfully</p>
+                        <p className="text-white/70 text-xs mt-0.5">Redirecting to case details...</p>
+                    </div>
                 </div>
             )}
 
-            {/* ─────── Section 1: Case Basics ─────── */}
-            {activeSection === 1 && (
-                <SectionCard title="Case Basics" subtitle="Primary case information">
+            {/* ─── Page Header ─── */}
+            <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center gap-4">
+                    <Link
+                        href="/Dashboard/cases"
+                        className="w-9 h-9 rounded-xl bg-white border border-[rgba(0,0,0,0.06)] flex items-center justify-center text-muted hover:text-oceanic-noir hover:bg-arctic-powder transition"
+                    >
+                        ←
+                    </Link>
+                    <div>
+                        <h1 className="text-2xl font-bold text-oceanic-noir tracking-tight">Create New Case</h1>
+                        <p className="text-muted text-sm mt-0.5">Add a new legal matter to your practice.</p>
+                    </div>
+                </div>
+                <Link
+                    href="/Dashboard/cases"
+                    className="px-5 py-2.5 text-muted hover:text-oceanic-noir font-medium text-sm transition rounded-[10px] hover:bg-white border border-transparent hover:border-[rgba(0,0,0,0.06)]"
+                >
+                    Cancel
+                </Link>
+            </div>
+
+            {/* ─── Global Error ─── */}
+            {error && (
+                <div className="bg-deep-saffron/10 border border-deep-saffron/20 text-deep-saffron px-5 py-3.5 rounded-xl mb-6 flex items-center gap-3">
+                    <span className="text-lg">⚠</span>
+                    <p className="font-medium text-sm flex-1">{error}</p>
+                    <button onClick={() => setError("")} className="text-deep-saffron/60 hover:text-deep-saffron transition">✕</button>
+                </div>
+            )}
+
+            {/* ─── All Sections as Stacked Cards ─── */}
+            <div className="space-y-6">
+
+                {/* ═══════════ SECTION 1: Case Basics ═══════════ */}
+                <SectionCard title="Case Basics" description="Primary case information and classification.">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div className="md:col-span-2">
-                            <Field
-                                label="Case Title"
-                                required
-                                error={fieldErrors.caseTitle}
-                            >
+                            <Field label="Case Title" required error={fieldErrors.caseTitle}>
                                 <input
                                     type="text"
                                     placeholder="e.g. Sharma vs. State of Maharashtra"
@@ -279,7 +261,7 @@ export default function NewCasePage() {
                                 />
                             </Field>
                         </div>
-                        <Field label="Case / Filing Number" required error={fieldErrors.caseNumber}>
+                        <Field label="Case Number / Filing Number" required error={fieldErrors.caseNumber}>
                             <input
                                 type="text"
                                 placeholder="e.g. CIV/2024/0451"
@@ -315,27 +297,27 @@ export default function NewCasePage() {
                                 className={inputClass()}
                             />
                         </Field>
-                        <Field label="Jurisdiction / Location">
-                            <input
-                                type="text"
-                                placeholder="e.g. Mumbai, Maharashtra"
-                                value={form.jurisdiction}
-                                onChange={(e) => set("jurisdiction", e.target.value)}
-                                className={inputClass()}
-                            />
-                        </Field>
+                        <div className="md:col-span-2">
+                            <Field label="Jurisdiction / Location">
+                                <input
+                                    type="text"
+                                    placeholder="e.g. Mumbai, Maharashtra"
+                                    value={form.jurisdiction}
+                                    onChange={(e) => set("jurisdiction", e.target.value)}
+                                    className={inputClass()}
+                                />
+                            </Field>
+                        </div>
                     </div>
                 </SectionCard>
-            )}
 
-            {/* ─────── Section 2: Client Information ─────── */}
-            {activeSection === 2 && (
-                <SectionCard title="Client Information" subtitle="Client contact details">
+                {/* ═══════════ SECTION 2: Client Information ═══════════ */}
+                <SectionCard title="Client Information" description="Contact details and type of client.">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <Field label="Client Name" required error={fieldErrors.clientName}>
                             <input
                                 type="text"
-                                placeholder="Full name"
+                                placeholder="Full name of the client"
                                 value={form.clientName}
                                 onChange={(e) => set("clientName", e.target.value)}
                                 className={inputClass(fieldErrors.clientName)}
@@ -367,11 +349,9 @@ export default function NewCasePage() {
                         </Field>
                     </div>
                 </SectionCard>
-            )}
 
-            {/* ─────── Section 3: Important Dates ─────── */}
-            {activeSection === 3 && (
-                <SectionCard title="Important Dates" subtitle="Critical dates and deadlines for this case">
+                {/* ═══════════ SECTION 3: Important Dates ═══════════ */}
+                <SectionCard title="Important Dates" description="Filing dates, hearing schedules, and statutory deadlines.">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <Field label="Filing Date">
                             <input
@@ -390,13 +370,13 @@ export default function NewCasePage() {
                                     className={inputClass(fieldErrors.nextHearingDate)}
                                 />
                                 {isUrgent(form.nextHearingDate) && (
-                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5 rounded-full">
+                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 bg-deep-saffron/10 text-deep-saffron text-xs font-bold px-2 py-0.5 rounded-full">
                                         ⚠ &lt; 7 days
                                     </span>
                                 )}
                             </div>
                         </Field>
-                        <Field label="Statutory Deadline Date" error={fieldErrors.statutoryDeadlineDate}>
+                        <Field label="Statutory Deadline" error={fieldErrors.statutoryDeadlineDate}>
                             <div className="relative">
                                 <input
                                     type="date"
@@ -405,7 +385,7 @@ export default function NewCasePage() {
                                     className={inputClass(fieldErrors.statutoryDeadlineDate)}
                                 />
                                 {isUrgent(form.statutoryDeadlineDate) && (
-                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5 rounded-full">
+                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 bg-deep-saffron/10 text-deep-saffron text-xs font-bold px-2 py-0.5 rounded-full">
                                         ⚠ &lt; 7 days
                                     </span>
                                 )}
@@ -414,62 +394,61 @@ export default function NewCasePage() {
                     </div>
 
                     {/* Custom Deadlines */}
-                    <div className="mt-6 border-t pt-5">
+                    <div className="mt-6 pt-5 border-t border-[rgba(0,0,0,0.06)]">
                         <div className="flex items-center justify-between mb-3">
-                            <h4 className="font-semibold text-gray-800 text-sm">Custom Deadlines</h4>
+                            <div>
+                                <h4 className="font-semibold text-oceanic-noir text-sm">Custom Deadlines</h4>
+                                <p className="text-xs text-muted mt-0.5">Add additional deadlines specific to this case.</p>
+                            </div>
                             <button
                                 type="button"
                                 onClick={addCustomDeadline}
-                                className="text-blue-600 text-sm font-medium hover:text-blue-800"
+                                className="text-nocturnal text-sm font-medium hover:text-nocturnal-dark transition flex items-center gap-1"
                             >
-                                + Add Deadline
+                                <span>+</span> Add Deadline
                             </button>
                         </div>
                         {form.customDeadlines.length === 0 && (
-                            <p className="text-gray-400 text-sm">No custom deadlines added.</p>
+                            <p className="text-muted text-sm py-3">No custom deadlines added yet.</p>
                         )}
-                        {form.customDeadlines.map((dl, i) => (
-                            <div key={i} className="flex gap-3 items-start mb-3">
-                                <input
-                                    type="text"
-                                    placeholder="Deadline title"
-                                    value={dl.title}
-                                    onChange={(e) => updateCustomDeadline(i, "title", e.target.value)}
-                                    className="flex-1 border rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                />
-                                <div className="relative">
+                        <div className="space-y-3">
+                            {form.customDeadlines.map((dl, i) => (
+                                <div key={i} className="flex gap-3 items-start">
                                     <input
-                                        type="date"
-                                        value={dl.date}
-                                        onChange={(e) => updateCustomDeadline(i, "date", e.target.value)}
-                                        className={`border rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${fieldErrors[`customDeadline_${i}`] ? "border-red-400 ring-1 ring-red-400" : ""
-                                            }`}
+                                        type="text"
+                                        placeholder="Deadline title"
+                                        value={dl.title}
+                                        onChange={(e) => updateCustomDeadline(i, "title", e.target.value)}
+                                        className="flex-1 ld-input"
                                     />
-                                    {isUrgent(dl.date) && (
-                                        <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-                                            URGENT
-                                        </span>
-                                    )}
+                                    <div className="relative">
+                                        <input
+                                            type="date"
+                                            value={dl.date}
+                                            onChange={(e) => updateCustomDeadline(i, "date", e.target.value)}
+                                            className={`ld-input ${fieldErrors[`customDeadline_${i}`] ? "!border-deep-saffron !ring-1 !ring-deep-saffron" : ""}`}
+                                        />
+                                        {isUrgent(dl.date) && (
+                                            <span className="absolute -top-2 -right-2 bg-deep-saffron text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                                                URGENT
+                                            </span>
+                                        )}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => removeCustomDeadline(i)}
+                                        className="text-deep-saffron/60 hover:text-deep-saffron px-2 py-3 transition"
+                                    >
+                                        ✕
+                                    </button>
                                 </div>
-                                <button
-                                    type="button"
-                                    onClick={() => removeCustomDeadline(i)}
-                                    className="text-red-400 hover:text-red-600 px-2 py-2.5"
-                                >
-                                    ✕
-                                </button>
-                                {fieldErrors[`customDeadline_${i}`] && (
-                                    <p className="text-red-500 text-xs">{fieldErrors[`customDeadline_${i}`]}</p>
-                                )}
-                            </div>
-                        ))}
+                            ))}
+                        </div>
                     </div>
                 </SectionCard>
-            )}
 
-            {/* ─────── Section 4: Assignment & Access ─────── */}
-            {activeSection === 4 && (
-                <SectionCard title="Assignment & Access" subtitle="Team members and visibility settings">
+                {/* ═══════════ SECTION 4: Assignment ═══════════ */}
+                <SectionCard title="Assignment" description="Assign team members and set case visibility.">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <Field label="Assigned Lawyer" required error={fieldErrors.assignedLawyer}>
                             <select value={form.assignedLawyer} onChange={(e) => set("assignedLawyer", e.target.value)} className={inputClass(fieldErrors.assignedLawyer)}>
@@ -481,7 +460,7 @@ export default function NewCasePage() {
                                 ))}
                             </select>
                         </Field>
-                        <Field label="Secondary Lawyer (optional)">
+                        <Field label="Secondary Lawyer">
                             <select value={form.secondaryLawyer} onChange={(e) => set("secondaryLawyer", e.target.value)} className={inputClass()}>
                                 <option value="">None</option>
                                 {lawyers
@@ -493,7 +472,7 @@ export default function NewCasePage() {
                                     ))}
                             </select>
                         </Field>
-                        <Field label="Clerk / Assistant (optional)">
+                        <Field label="Clerk / Assistant">
                             <select value={form.clerkAssistant} onChange={(e) => set("clerkAssistant", e.target.value)} className={inputClass()}>
                                 <option value="">None</option>
                                 {clerks.map((u) => (
@@ -512,36 +491,38 @@ export default function NewCasePage() {
                         </Field>
                     </div>
                 </SectionCard>
-            )}
 
-            {/* ─────── Section 5: Notes & Attachments ─────── */}
-            {activeSection === 5 && (
-                <SectionCard title="Notes & Attachments" subtitle="Case notes and supporting documents">
+                {/* ═══════════ SECTION 5: Notes & Documents ═══════════ */}
+                <SectionCard title="Notes & Documents" description="Add case notes and upload supporting documents.">
                     <Field label="Case Notes">
                         <textarea
-                            placeholder="Write your case notes here..."
+                            placeholder="Write your case notes, observations, or strategy here..."
                             value={form.notes}
                             onChange={(e) => set("notes", e.target.value)}
-                            className={`${inputClass()} min-h-[150px] resize-y`}
+                            className={`${inputClass()} min-h-[160px] resize-y`}
                             rows={6}
                         />
                     </Field>
 
-                    <div className="mt-6 border-t pt-5">
-                        <h4 className="font-semibold text-gray-800 text-sm mb-3">Upload Documents</h4>
+                    <div className="mt-6 pt-5 border-t border-[rgba(0,0,0,0.06)]">
+                        <div className="mb-4">
+                            <h4 className="font-semibold text-oceanic-noir text-sm">Upload Documents</h4>
+                            <p className="text-xs text-muted mt-0.5">PDF, DOCX, and images accepted. Max 10MB per file.</p>
+                        </div>
+
                         <div className="flex gap-3 mb-4">
                             <select
                                 value={fileCategory}
                                 onChange={(e) => setFileCategory(e.target.value)}
-                                className="border rounded-lg px-4 py-2 text-sm bg-white"
+                                className="ld-input !w-auto"
                             >
                                 <option value="Petition">Petition</option>
                                 <option value="Order">Order</option>
                                 <option value="Evidence">Evidence</option>
                                 <option value="Other">Other</option>
                             </select>
-                            <label className="flex-1 border-2 border-dashed border-gray-300 rounded-xl p-4 flex items-center justify-center gap-2 cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition">
-                                <span className="text-gray-400 text-sm">📎 Click to upload or drag files (max 10MB each)</span>
+                            <label className="flex-1 border-2 border-dashed border-mystic-mint rounded-xl p-5 flex items-center justify-center gap-2 cursor-pointer hover:border-nocturnal hover:bg-nocturnal/5 transition">
+                                <span className="text-muted text-sm">📎 Click to upload or drag files here</span>
                                 <input
                                     type="file"
                                     multiple
@@ -552,27 +533,26 @@ export default function NewCasePage() {
                             </label>
                         </div>
 
-                        {/* File List */}
                         {files.length > 0 && (
                             <div className="space-y-2">
                                 {files.map((f, i) => (
                                     <div
                                         key={i}
-                                        className="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-3"
+                                        className="flex items-center justify-between bg-arctic-powder rounded-xl px-4 py-3"
                                     >
                                         <div className="flex items-center gap-3">
                                             <span className="text-lg">
                                                 {f.type.includes("pdf") ? "📄" : f.type.includes("image") ? "🖼️" : "📁"}
                                             </span>
                                             <div>
-                                                <p className="text-sm font-medium text-gray-800 truncate max-w-xs">{f.name}</p>
-                                                <p className="text-xs text-gray-400">{formatFileSize(f.size)}</p>
+                                                <p className="text-sm font-medium text-oceanic-noir truncate max-w-xs">{f.name}</p>
+                                                <p className="text-xs text-muted">{formatFileSize(f.size)}</p>
                                             </div>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => removeFile(i)}
-                                            className="text-red-400 hover:text-red-600 text-sm"
+                                            className="text-deep-saffron/60 hover:text-deep-saffron text-sm font-medium transition"
                                         >
                                             Remove
                                         </button>
@@ -582,14 +562,14 @@ export default function NewCasePage() {
                         )}
                     </div>
                 </SectionCard>
-            )}
+            </div>
 
-            {/* ─────── Sticky Footer ─────── */}
-            <div className="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg z-50">
-                <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+            {/* ─── Sticky Footer ─── */}
+            <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-[rgba(0,0,0,0.06)] z-50">
+                <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
                     <Link
                         href="/Dashboard/cases"
-                        className="px-5 py-2.5 text-gray-600 hover:text-gray-800 font-medium text-sm transition"
+                        className="px-5 py-2.5 text-muted hover:text-oceanic-noir font-medium text-sm transition"
                     >
                         Cancel
                     </Link>
@@ -598,15 +578,15 @@ export default function NewCasePage() {
                             type="button"
                             disabled={submitting}
                             onClick={() => handleSubmit(true)}
-                            className="px-5 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-semibold text-sm hover:bg-gray-200 transition disabled:opacity-50"
+                            className="px-5 py-2.5 bg-arctic-powder text-oceanic-noir rounded-[10px] font-semibold text-sm border border-[rgba(0,0,0,0.06)] hover:bg-mystic-mint transition disabled:opacity-50"
                         >
-                            Save as Draft
+                            Save Draft
                         </button>
                         <button
                             type="button"
                             disabled={submitting}
                             onClick={() => handleSubmit(false)}
-                            className="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition disabled:opacity-50 flex items-center gap-2"
+                            className="px-6 py-2.5 bg-nocturnal text-white rounded-[10px] font-semibold text-sm shadow-md hover:bg-nocturnal-dark active:scale-[0.98] transition disabled:opacity-50 flex items-center gap-2"
                         >
                             {submitting ? (
                                 <>
@@ -624,22 +604,24 @@ export default function NewCasePage() {
     );
 }
 
-/* ─── Reusable Sub-Components ─── */
+/* ═══════════════════════════════════════════════════
+   REUSABLE SUB-COMPONENTS
+   ═══════════════════════════════════════════════════ */
 
 function SectionCard({
     title,
-    subtitle,
+    description,
     children,
 }: {
     title: string;
-    subtitle: string;
+    description: string;
     children: React.ReactNode;
 }) {
     return (
-        <div className="bg-white rounded-xl shadow-md border p-6">
-            <div className="mb-5">
-                <h3 className="text-lg font-bold text-gray-900">{title}</h3>
-                <p className="text-sm text-gray-500 mt-0.5">{subtitle}</p>
+        <div className="bg-white border border-[rgba(0,0,0,0.06)] rounded-[14px] shadow-[0_6px_20px_rgba(0,0,0,0.04)] p-6 md:p-8">
+            <div className="mb-6">
+                <h3 className="text-lg font-semibold text-oceanic-noir tracking-tight">{title}</h3>
+                <p className="text-sm text-muted mt-0.5">{description}</p>
             </div>
             {children}
         </div>
@@ -659,17 +641,18 @@ function Field({
 }) {
     return (
         <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label className="block text-sm font-medium text-oceanic-noir mb-1.5">
                 {label}
-                {required && <span className="text-red-500 ml-0.5">*</span>}
+                {required && <span className="text-deep-saffron ml-0.5">*</span>}
             </label>
             {children}
-            {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
+            {error && <p className="text-deep-saffron text-xs mt-1.5">{error}</p>}
         </div>
     );
 }
 
 function inputClass(error?: string) {
-    return `w-full border rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition ${error ? "border-red-400 ring-1 ring-red-400 bg-red-50" : "border-gray-300 bg-white"
-        }`;
+    return `w-full border rounded-[10px] px-4 py-3 text-sm text-oceanic-noir bg-white transition border-mystic-mint focus:outline-none focus:border-nocturnal focus:ring-2 focus:ring-nocturnal/10 placeholder:text-[rgba(23,43,54,0.4)] ${
+        error ? "!border-deep-saffron !ring-1 !ring-deep-saffron !bg-deep-saffron/5" : ""
+    }`;
 }

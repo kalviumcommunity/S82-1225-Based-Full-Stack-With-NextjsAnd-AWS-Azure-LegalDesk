@@ -67,20 +67,20 @@ interface AuditItem {
 
 const STATUSES = ["Filed", "Pending Hearing", "Arguments Concluded", "Judgment Reserved", "Closed"];
 const STATUS_COLORS: Record<string, string> = {
-    Filed: "bg-blue-500",
-    "Pending Hearing": "bg-yellow-500",
-    "Arguments Concluded": "bg-purple-500",
-    "Judgment Reserved": "bg-orange-500",
-    Closed: "bg-gray-500",
-    Archived: "bg-gray-400",
+    Filed: "bg-nocturnal/80",
+    "Pending Hearing": "bg-forsytha",
+    "Arguments Concluded": "bg-nocturnal",
+    "Judgment Reserved": "bg-deep-saffron",
+    Closed: "bg-oceanic-noir/40",
+    Archived: "bg-oceanic-noir/30",
 };
-const PRIORITY_COLORS: Record<string, string> = {
-    OVERDUE: "bg-red-600 text-white",
-    CRITICAL: "bg-red-500 text-white",
-    HIGH: "bg-orange-500 text-white",
-    MEDIUM: "bg-yellow-400 text-yellow-900",
-    LOW: "bg-blue-100 text-blue-800",
-    SAFE: "bg-green-100 text-green-800",
+const PRIORITY_BADGE: Record<string, string> = {
+    OVERDUE: "bg-deep-saffron text-white",
+    CRITICAL: "bg-deep-saffron/80 text-white",
+    HIGH: "bg-deep-saffron/60 text-white",
+    MEDIUM: "bg-forsytha/80 text-oceanic-noir",
+    LOW: "bg-nocturnal/10 text-nocturnal",
+    SAFE: "bg-mystic-mint text-nocturnal",
 };
 
 export default function CaseDetailPage() {
@@ -185,8 +185,10 @@ export default function CaseDetailPage() {
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center h-64">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <div className="space-y-4">
+                <div className="ld-skeleton h-8 w-48"></div>
+                <div className="ld-skeleton h-52"></div>
+                <div className="ld-skeleton h-20"></div>
             </div>
         );
     }
@@ -194,8 +196,8 @@ export default function CaseDetailPage() {
     if (!caseData) {
         return (
             <div className="text-center py-12">
-                <h2 className="text-xl font-bold text-gray-500">Case not found</h2>
-                <Link href="/Dashboard/cases" className="text-blue-600 mt-4 inline-block">← Back to Cases</Link>
+                <h2 className="text-xl font-bold text-muted">Case not found</h2>
+                <Link href="/Dashboard/cases" className="text-nocturnal mt-4 inline-block hover:text-nocturnal-dark transition">← Back to Cases</Link>
             </div>
         );
     }
@@ -205,26 +207,26 @@ export default function CaseDetailPage() {
     return (
         <div className="space-y-6 max-w-6xl mx-auto">
             {/* Breadcrumb */}
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-                <Link href="/Dashboard/cases" className="hover:text-blue-600">Cases</Link>
+            <div className="flex items-center gap-2 text-sm text-muted">
+                <Link href="/Dashboard/cases" className="hover:text-nocturnal transition">Cases</Link>
                 <span>/</span>
-                <span className="font-semibold text-gray-900">{caseData.caseNumber}</span>
+                <span className="font-semibold text-oceanic-noir">{caseData.caseNumber}</span>
                 {caseData.isDraft && (
-                    <span className="bg-yellow-100 text-yellow-700 text-xs font-bold px-2 py-0.5 rounded-full ml-2">DRAFT</span>
+                    <span className="bg-forsytha/15 text-forsytha text-xs font-bold px-2 py-0.5 rounded-full ml-2">DRAFT</span>
                 )}
             </div>
 
             {/* Case Header Card */}
-            <div className="bg-white rounded-xl shadow-md p-6">
+            <div className="ld-card">
                 <div className="flex items-start justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">{caseData.caseTitle || `Case #${caseData.caseNumber}`}</h1>
-                        <p className="text-gray-500 mt-1">{caseData.courtType} — {caseData.courtName || "N/A"}</p>
-                        {caseData.jurisdiction && <p className="text-xs text-gray-400 mt-0.5">📍 {caseData.jurisdiction}</p>}
+                        <h1 className="text-2xl font-bold text-oceanic-noir tracking-tight">{caseData.caseTitle || `Case #${caseData.caseNumber}`}</h1>
+                        <p className="text-muted mt-1">{caseData.courtType} — {caseData.courtName || "N/A"}</p>
+                        {caseData.jurisdiction && <p className="text-xs text-muted mt-0.5">📍 {caseData.jurisdiction}</p>}
                     </div>
                     <div className="flex gap-2">
                         {user?.role === "admin" && (
-                            <button onClick={handleArchive} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition text-sm font-medium">
+                            <button onClick={handleArchive} className="px-4 py-2 bg-arctic-powder text-oceanic-noir rounded-[10px] hover:bg-mystic-mint transition text-sm font-medium">
                                 🗃️ Archive
                             </button>
                         )}
@@ -250,9 +252,8 @@ export default function CaseDetailPage() {
                     )}
                 </div>
 
-                {/* Contact info */}
                 {(caseData.clientEmail || caseData.clientPhone) && (
-                    <div className="flex gap-6 mt-4 text-sm text-gray-500">
+                    <div className="flex gap-6 mt-4 text-sm text-muted">
                         {caseData.clientEmail && <span>📧 {caseData.clientEmail}</span>}
                         {caseData.clientPhone && <span>📞 {caseData.clientPhone}</span>}
                     </div>
@@ -260,8 +261,8 @@ export default function CaseDetailPage() {
             </div>
 
             {/* Status Workflow */}
-            <div className="bg-white rounded-xl shadow-md p-6">
-                <h3 className="text-lg font-bold mb-4">Case Status Workflow</h3>
+            <div className="ld-card">
+                <h3 className="text-base font-semibold text-oceanic-noir mb-4">Case Status Workflow</h3>
                 <div className="flex items-center gap-2 flex-wrap">
                     {STATUSES.map((status, index) => {
                         const isActive = status === caseData.status;
@@ -271,12 +272,13 @@ export default function CaseDetailPage() {
                                 <button
                                     onClick={() => canEdit && handleStatusChange(status)}
                                     disabled={!canEdit}
-                                    className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${isActive ? `${STATUS_COLORS[status]} text-white` : isPast ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-400"
-                                        } ${canEdit && !isActive ? "hover:opacity-80 cursor-pointer" : "cursor-default"}`}
+                                    className={`px-4 py-2 rounded-[10px] text-sm font-semibold transition ${
+                                        isActive ? `${STATUS_COLORS[status]} text-white` : isPast ? "bg-mystic-mint text-nocturnal" : "bg-arctic-powder text-muted"
+                                    } ${canEdit && !isActive ? "hover:opacity-80 cursor-pointer" : "cursor-default"}`}
                                 >
                                     {isPast && "✓ "}{status}
                                 </button>
-                                {index < STATUSES.length - 1 && <span className={`text-lg ${isPast ? "text-green-500" : "text-gray-300"}`}>→</span>}
+                                {index < STATUSES.length - 1 && <span className={`text-lg ${isPast ? "text-nocturnal" : "text-oceanic-noir/20"}`}>→</span>}
                             </div>
                         );
                     })}
@@ -284,16 +286,17 @@ export default function CaseDetailPage() {
             </div>
 
             {/* Tabs */}
-            <div className="flex gap-1 bg-gray-100 p-1 rounded-xl">
+            <div className="flex gap-1 bg-white p-1.5 rounded-2xl border border-[rgba(0,0,0,0.06)]">
                 {(["overview", "deadlines", "documents", "audit"] as const).map((tab) => (
                     <button
                         key={tab}
                         onClick={() => setActiveTab(tab)}
-                        className={`flex-1 py-2.5 rounded-lg text-sm font-medium capitalize transition ${activeTab === tab ? "bg-white text-blue-700 shadow-sm" : "text-gray-500 hover:text-gray-700"
-                            }`}
+                        className={`flex-1 py-2.5 rounded-xl text-sm font-medium capitalize transition ${
+                            activeTab === tab ? "bg-mystic-mint text-nocturnal shadow-sm" : "text-muted hover:text-oceanic-noir"
+                        }`}
                     >
                         {tab === "overview" && "📋 "}
-                        {tab === "deadlines" && "🔥 "}
+                        {tab === "deadlines" && "⏰ "}
                         {tab === "documents" && "📎 "}
                         {tab === "audit" && "📜 "}
                         {tab}
@@ -305,25 +308,25 @@ export default function CaseDetailPage() {
             {activeTab === "overview" && (
                 <div className="space-y-4">
                     {caseData.description && (
-                        <div className="bg-white rounded-xl shadow-md p-6">
-                            <h4 className="font-bold text-gray-800 mb-2">Description</h4>
-                            <p className="text-gray-600 text-sm whitespace-pre-wrap">{caseData.description}</p>
+                        <div className="ld-card">
+                            <h4 className="font-semibold text-oceanic-noir mb-2">Description</h4>
+                            <p className="text-muted text-sm whitespace-pre-wrap">{caseData.description}</p>
                         </div>
                     )}
                     {caseData.notes && (
-                        <div className="bg-white rounded-xl shadow-md p-6">
-                            <h4 className="font-bold text-gray-800 mb-2">Case Notes</h4>
-                            <p className="text-gray-600 text-sm whitespace-pre-wrap">{caseData.notes}</p>
+                        <div className="ld-card">
+                            <h4 className="font-semibold text-oceanic-noir mb-2">Case Notes</h4>
+                            <p className="text-muted text-sm whitespace-pre-wrap">{caseData.notes}</p>
                         </div>
                     )}
                     {caseData.customDeadlines?.length > 0 && (
-                        <div className="bg-white rounded-xl shadow-md p-6">
-                            <h4 className="font-bold text-gray-800 mb-3">Custom Deadlines</h4>
+                        <div className="ld-card">
+                            <h4 className="font-semibold text-oceanic-noir mb-3">Custom Deadlines</h4>
                             <div className="space-y-2">
                                 {caseData.customDeadlines.map((dl, i) => (
-                                    <div key={i} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                                        <span className="text-sm font-medium text-gray-700">{dl.title}</span>
-                                        <span className="text-sm text-gray-500">{new Date(dl.date).toLocaleDateString()}</span>
+                                    <div key={i} className="flex items-center justify-between p-3 bg-arctic-powder rounded-xl">
+                                        <span className="text-sm font-medium text-oceanic-noir">{dl.title}</span>
+                                        <span className="text-sm text-muted">{new Date(dl.date).toLocaleDateString()}</span>
                                     </div>
                                 ))}
                             </div>
@@ -334,43 +337,43 @@ export default function CaseDetailPage() {
 
             {/* ─── Deadlines Tab ─── */}
             {activeTab === "deadlines" && (
-                <div className="bg-white rounded-xl shadow-md p-6">
+                <div className="ld-card">
                     <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-lg font-bold">Deadlines</h3>
+                        <h3 className="text-base font-semibold text-oceanic-noir">Deadlines</h3>
                         {(canEdit || user?.role === "associate") && (
-                            <button onClick={() => setShowAddDeadline(!showAddDeadline)} className="text-blue-600 font-medium text-sm hover:text-blue-800">
+                            <button onClick={() => setShowAddDeadline(!showAddDeadline)} className="text-nocturnal font-medium text-sm hover:text-nocturnal-dark transition">
                                 {showAddDeadline ? "✕ Cancel" : "+ Add Deadline"}
                             </button>
                         )}
                     </div>
                     {showAddDeadline && (
                         <form onSubmit={handleAddDeadline} className="flex gap-3 mb-4 flex-wrap">
-                            <select value={deadlineForm.type} onChange={(e) => setDeadlineForm({ ...deadlineForm, type: e.target.value })} className="border rounded-lg px-3 py-2 text-sm">
+                            <select value={deadlineForm.type} onChange={(e) => setDeadlineForm({ ...deadlineForm, type: e.target.value })} className="ld-input !w-auto">
                                 <option value="Hearing">Hearing</option>
                                 <option value="Filing">Filing</option>
                                 <option value="Limitation Expiry">Limitation Expiry</option>
                                 <option value="Reply Due">Reply Due</option>
                             </select>
-                            <input type="date" value={deadlineForm.dueDate} onChange={(e) => setDeadlineForm({ ...deadlineForm, dueDate: e.target.value })} required className="border rounded-lg px-3 py-2 text-sm" />
-                            <input type="text" placeholder="Description" value={deadlineForm.description} onChange={(e) => setDeadlineForm({ ...deadlineForm, description: e.target.value })} required className="border rounded-lg px-3 py-2 text-sm flex-1" />
-                            <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700">Add</button>
+                            <input type="date" value={deadlineForm.dueDate} onChange={(e) => setDeadlineForm({ ...deadlineForm, dueDate: e.target.value })} required className="ld-input !w-auto" />
+                            <input type="text" placeholder="Description" value={deadlineForm.description} onChange={(e) => setDeadlineForm({ ...deadlineForm, description: e.target.value })} required className="ld-input flex-1" />
+                            <button type="submit" className="ld-btn-primary !py-2.5">Add</button>
                         </form>
                     )}
                     {deadlines.length === 0 ? (
-                        <p className="text-gray-400 text-sm">No deadlines yet.</p>
+                        <p className="text-muted text-sm">No deadlines yet.</p>
                     ) : (
                         <div className="space-y-2">
                             {deadlines.map((d) => (
-                                <div key={d._id} className={`flex items-center justify-between p-3 rounded-lg border ${d.isCompleted ? "bg-gray-50 opacity-60" : d.isOverdue ? "bg-red-50 border-red-200" : "bg-white"}`}>
+                                <div key={d._id} className={`flex items-center justify-between p-3 rounded-xl border border-[rgba(0,0,0,0.04)] ${d.isCompleted ? "bg-arctic-powder opacity-60" : d.isOverdue ? "bg-deep-saffron/5" : ""}`}>
                                     <div className="flex items-center gap-3">
-                                        <input type="checkbox" checked={d.isCompleted} onChange={() => handleToggleComplete(d._id)} className="w-4 h-4" disabled={user?.role === "clerk"} />
+                                        <input type="checkbox" checked={d.isCompleted} onChange={() => handleToggleComplete(d._id)} className="w-4 h-4 accent-nocturnal" disabled={user?.role === "clerk"} />
                                         <div>
-                                            <p className={`font-medium text-sm ${d.isCompleted ? "line-through text-gray-400" : "text-gray-800"}`}>{d.description}</p>
-                                            <p className="text-xs text-gray-500">{d.type} • Due: {new Date(d.dueDate).toLocaleDateString()}</p>
+                                            <p className={`font-medium text-sm ${d.isCompleted ? "line-through text-muted" : "text-oceanic-noir"}`}>{d.description}</p>
+                                            <p className="text-xs text-muted">{d.type} · Due: {new Date(d.dueDate).toLocaleDateString()}</p>
                                         </div>
                                     </div>
                                     {!d.isCompleted && (
-                                        <span className={`px-3 py-1 rounded-full text-xs font-bold ${PRIORITY_COLORS[d.priority]}`}>
+                                        <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${PRIORITY_BADGE[d.priority]}`}>
                                             {d.isOverdue ? `OVERDUE by ${Math.abs(d.daysLeft)}d` : `D-${d.daysLeft}`}
                                         </span>
                                     )}
@@ -383,26 +386,26 @@ export default function CaseDetailPage() {
 
             {/* ─── Documents Tab ─── */}
             {activeTab === "documents" && (
-                <div className="bg-white rounded-xl shadow-md p-6">
-                    <h3 className="text-lg font-bold mb-4">📎 Documents</h3>
+                <div className="ld-card">
+                    <h3 className="text-base font-semibold text-oceanic-noir mb-4">Documents</h3>
                     {caseData.documents?.length === 0 ? (
-                        <p className="text-gray-400 text-sm">No documents uploaded yet.</p>
+                        <p className="text-muted text-sm">No documents uploaded yet.</p>
                     ) : (
                         <div className="space-y-2">
                             {caseData.documents?.map((doc) => (
-                                <div key={doc._id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div key={doc._id} className="flex items-center justify-between p-3 bg-arctic-powder rounded-xl">
                                     <div className="flex items-center gap-3">
                                         <span className="text-lg">{doc.mimetype?.includes("pdf") ? "📄" : doc.mimetype?.includes("image") ? "🖼️" : "📁"}</span>
                                         <div>
-                                            <p className="text-sm font-medium text-gray-800">{doc.originalName}</p>
-                                            <p className="text-xs text-gray-400">{doc.category} • {formatFileSize(doc.size)} • {new Date(doc.uploadedAt).toLocaleDateString()}</p>
+                                            <p className="text-sm font-medium text-oceanic-noir">{doc.originalName}</p>
+                                            <p className="text-xs text-muted">{doc.category} · {formatFileSize(doc.size)} · {new Date(doc.uploadedAt).toLocaleDateString()}</p>
                                         </div>
                                     </div>
                                     <a
                                         href={`http://localhost:5000/api/cases/uploads/${doc.filename}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="text-blue-600 text-sm font-medium hover:underline"
+                                        className="text-nocturnal text-sm font-medium hover:text-nocturnal-dark transition"
                                     >
                                         Download ↓
                                     </a>
@@ -415,26 +418,26 @@ export default function CaseDetailPage() {
 
             {/* ─── Audit Tab ─── */}
             {activeTab === "audit" && (
-                <div className="bg-white rounded-xl shadow-md p-6">
-                    <h3 className="text-lg font-bold mb-4">📜 Audit Trail</h3>
+                <div className="ld-card">
+                    <h3 className="text-base font-semibold text-oceanic-noir mb-4">Activity Timeline</h3>
                     {auditLogs.length === 0 ? (
-                        <p className="text-gray-400 text-sm">No audit logs yet.</p>
+                        <p className="text-muted text-sm">No audit logs yet.</p>
                     ) : (
                         <div className="space-y-2">
                             {auditLogs.map((log) => (
-                                <div key={log._id} className="flex items-start gap-3 text-sm border-l-2 border-blue-200 pl-4 py-2">
+                                <div key={log._id} className="flex items-start gap-3 text-sm border-l-2 border-nocturnal/20 pl-4 py-2">
                                     <div className="flex-1">
-                                        <p className="text-gray-800">
+                                        <p className="text-oceanic-noir">
                                             <span className="font-semibold">{log.user?.name}</span>{" "}
-                                            <span className="text-gray-500">{log.action}</span>
+                                            <span className="text-muted">{log.action}</span>
                                             {log.field && (
-                                                <span className="text-gray-500">
-                                                    {" "}— {log.field}: {log.oldValue && <span className="line-through text-red-400">{log.oldValue}</span>}{" "}
-                                                    {log.newValue && <span className="text-green-600">{log.newValue}</span>}
+                                                <span className="text-muted">
+                                                    {" "}— {log.field}: {log.oldValue && <span className="line-through text-deep-saffron/60">{log.oldValue}</span>}{" "}
+                                                    {log.newValue && <span className="text-nocturnal">{log.newValue}</span>}
                                                 </span>
                                             )}
                                         </p>
-                                        <p className="text-xs text-gray-400 mt-1">{new Date(log.timestamp).toLocaleString()}</p>
+                                        <p className="text-xs text-muted mt-1">{new Date(log.timestamp).toLocaleString()}</p>
                                     </div>
                                 </div>
                             ))}
@@ -448,9 +451,9 @@ export default function CaseDetailPage() {
 
 function InfoCard({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
     return (
-        <div className={`rounded-lg p-3 ${highlight ? "bg-orange-50 border border-orange-200" : "bg-gray-50"}`}>
-            <p className="text-xs font-semibold text-gray-500 uppercase">{label}</p>
-            <p className={`font-medium mt-1 ${highlight ? "text-orange-700" : "text-gray-800"}`}>{value}</p>
+        <div className={`rounded-xl p-3 ${highlight ? "bg-deep-saffron/5 border border-deep-saffron/15" : "bg-arctic-powder"}`}>
+            <p className="text-[11px] font-semibold text-muted uppercase tracking-wide">{label}</p>
+            <p className={`font-medium mt-1 text-sm ${highlight ? "text-deep-saffron" : "text-oceanic-noir"}`}>{value}</p>
         </div>
     );
 }

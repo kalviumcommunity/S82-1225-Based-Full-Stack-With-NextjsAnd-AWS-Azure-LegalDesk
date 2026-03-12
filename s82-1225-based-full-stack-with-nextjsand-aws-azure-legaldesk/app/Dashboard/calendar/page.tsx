@@ -17,10 +17,10 @@ interface DeadlineEvent {
 }
 
 const TYPE_COLORS: Record<string, { bg: string; text: string; dot: string }> = {
-    Hearing: { bg: "bg-blue-100", text: "text-blue-800", dot: "bg-blue-500" },
-    Filing: { bg: "bg-yellow-100", text: "text-yellow-800", dot: "bg-yellow-500" },
-    "Limitation Expiry": { bg: "bg-red-100", text: "text-red-800", dot: "bg-red-500" },
-    "Reply Due": { bg: "bg-orange-100", text: "text-orange-800", dot: "bg-orange-500" },
+    Hearing: { bg: "bg-nocturnal/10", text: "text-nocturnal", dot: "bg-nocturnal" },
+    Filing: { bg: "bg-forsytha/15", text: "text-forsytha", dot: "bg-forsytha" },
+    "Limitation Expiry": { bg: "bg-deep-saffron/10", text: "text-deep-saffron", dot: "bg-deep-saffron" },
+    "Reply Due": { bg: "bg-deep-saffron/10", text: "text-deep-saffron/80", dot: "bg-deep-saffron/80" },
 };
 
 const MONTH_NAMES = [
@@ -56,7 +56,6 @@ export default function CalendarPage() {
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
 
-    // Build calendar grid
     const firstDay = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
 
@@ -64,7 +63,6 @@ export default function CalendarPage() {
     for (let i = 0; i < firstDay; i++) calendarDays.push(null);
     for (let i = 1; i <= daysInMonth; i++) calendarDays.push(i);
 
-    // Map deadlines to dates
     const deadlinesByDate: Record<string, DeadlineEvent[]> = {};
     deadlines.forEach((d) => {
         const dateStr = new Date(d.dueDate).toISOString().split("T")[0];
@@ -76,7 +74,6 @@ export default function CalendarPage() {
     const nextMonth = () => setCurrentDate(new Date(year, month + 1, 1));
     const today = new Date().toISOString().split("T")[0];
 
-    // Get current week days for weekly view
     const getWeekDays = () => {
         const startOfWeek = new Date(currentDate);
         startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
@@ -104,8 +101,9 @@ export default function CalendarPage() {
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center h-64">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <div className="space-y-4">
+                <div className="ld-skeleton h-8 w-48"></div>
+                <div className="ld-skeleton h-96"></div>
             </div>
         );
     }
@@ -114,21 +112,23 @@ export default function CalendarPage() {
         <div>
             <div className="flex items-center justify-between mb-6">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-900">📅 Court Calendar</h2>
-                    <p className="text-gray-500 mt-1">View hearings, filings, and deadlines at a glance</p>
+                    <h2 className="text-2xl font-bold text-oceanic-noir tracking-tight">Court Calendar</h2>
+                    <p className="text-muted text-sm mt-1">View hearings, filings, and deadlines at a glance</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-1 bg-white p-1 rounded-xl border border-[rgba(0,0,0,0.06)]">
                     <button
                         onClick={() => setView("monthly")}
-                        className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${view === "monthly" ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                            }`}
+                        className={`px-4 py-2 rounded-[10px] text-sm font-semibold transition ${
+                            view === "monthly" ? "bg-nocturnal text-white" : "text-muted hover:text-oceanic-noir"
+                        }`}
                     >
                         Monthly
                     </button>
                     <button
                         onClick={() => setView("weekly")}
-                        className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${view === "weekly" ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                            }`}
+                        className={`px-4 py-2 rounded-[10px] text-sm font-semibold transition ${
+                            view === "weekly" ? "bg-nocturnal text-white" : "text-muted hover:text-oceanic-noir"
+                        }`}
                     >
                         Weekly
                     </button>
@@ -136,43 +136,40 @@ export default function CalendarPage() {
             </div>
 
             {/* Legend */}
-            <div className="flex gap-4 mb-4">
+            <div className="flex gap-5 mb-5">
                 {Object.entries(TYPE_COLORS).map(([type, colors]) => (
                     <div key={type} className="flex items-center gap-1.5 text-xs">
-                        <span className={`w-3 h-3 rounded-full ${colors.dot}`}></span>
-                        <span className="text-gray-600">{type}</span>
+                        <span className={`w-2.5 h-2.5 rounded-full ${colors.dot}`}></span>
+                        <span className="text-muted">{type}</span>
                     </div>
                 ))}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Calendar */}
-                <div className="lg:col-span-2 bg-white rounded-xl shadow-md p-6">
+                <div className="lg:col-span-2 ld-card">
                     {view === "monthly" ? (
                         <>
-                            {/* Month Header */}
                             <div className="flex items-center justify-between mb-4">
-                                <button onClick={prevMonth} className="p-2 hover:bg-gray-100 rounded-lg">
+                                <button onClick={prevMonth} className="p-2 hover:bg-arctic-powder rounded-[10px] transition text-muted hover:text-oceanic-noir">
                                     ←
                                 </button>
-                                <h3 className="text-lg font-bold">
+                                <h3 className="text-base font-bold text-oceanic-noir">
                                     {MONTH_NAMES[month]} {year}
                                 </h3>
-                                <button onClick={nextMonth} className="p-2 hover:bg-gray-100 rounded-lg">
+                                <button onClick={nextMonth} className="p-2 hover:bg-arctic-powder rounded-[10px] transition text-muted hover:text-oceanic-noir">
                                     →
                                 </button>
                             </div>
 
-                            {/* Day Headers */}
                             <div className="grid grid-cols-7 gap-1 mb-2">
                                 {DAY_NAMES.map((day) => (
-                                    <div key={day} className="text-center text-xs font-semibold text-gray-500 py-2">
+                                    <div key={day} className="text-center text-[11px] font-semibold text-muted py-2 uppercase tracking-wide">
                                         {day}
                                     </div>
                                 ))}
                             </div>
 
-                            {/* Calendar Grid */}
                             <div className="grid grid-cols-7 gap-1">
                                 {calendarDays.map((day, idx) => {
                                     if (day === null) return <div key={`empty-${idx}`} />;
@@ -186,16 +183,18 @@ export default function CalendarPage() {
                                         <button
                                             key={dateStr}
                                             onClick={() => setSelectedDate(dateStr)}
-                                            className={`min-h-[80px] p-1.5 rounded-lg border text-left transition ${isSelected
-                                                    ? "border-blue-500 bg-blue-50"
+                                            className={`min-h-[80px] p-1.5 rounded-xl border text-left transition ${
+                                                isSelected
+                                                    ? "border-nocturnal bg-nocturnal/5"
                                                     : isToday
-                                                        ? "border-blue-300 bg-blue-50/50"
-                                                        : "border-gray-100 hover:bg-gray-50"
-                                                }`}
+                                                        ? "border-nocturnal/30 bg-nocturnal/5"
+                                                        : "border-[rgba(0,0,0,0.04)] hover:bg-arctic-powder"
+                                            }`}
                                         >
                                             <span
-                                                className={`text-sm font-medium ${isToday ? "bg-blue-600 text-white px-1.5 py-0.5 rounded-full" : "text-gray-700"
-                                                    }`}
+                                                className={`text-sm font-medium ${
+                                                    isToday ? "bg-nocturnal text-white px-1.5 py-0.5 rounded-full" : "text-oceanic-noir"
+                                                }`}
                                             >
                                                 {day}
                                             </span>
@@ -212,7 +211,7 @@ export default function CalendarPage() {
                                                     );
                                                 })}
                                                 {events.length > 3 && (
-                                                    <p className="text-[10px] text-gray-400">+{events.length - 3} more</p>
+                                                    <p className="text-[10px] text-muted">+{events.length - 3} more</p>
                                                 )}
                                             </div>
                                         </button>
@@ -222,15 +221,14 @@ export default function CalendarPage() {
                         </>
                     ) : (
                         <>
-                            {/* Weekly View */}
                             <div className="flex items-center justify-between mb-4">
-                                <button onClick={prevWeek} className="p-2 hover:bg-gray-100 rounded-lg">
+                                <button onClick={prevWeek} className="p-2 hover:bg-arctic-powder rounded-[10px] transition text-muted hover:text-oceanic-noir">
                                     ←
                                 </button>
-                                <h3 className="text-lg font-bold">
+                                <h3 className="text-base font-bold text-oceanic-noir">
                                     Week of {getWeekDays()[0].toLocaleDateString()}
                                 </h3>
-                                <button onClick={nextWeek} className="p-2 hover:bg-gray-100 rounded-lg">
+                                <button onClick={nextWeek} className="p-2 hover:bg-arctic-powder rounded-[10px] transition text-muted hover:text-oceanic-noir">
                                     →
                                 </button>
                             </div>
@@ -246,29 +244,30 @@ export default function CalendarPage() {
                                         <button
                                             key={dateStr}
                                             onClick={() => setSelectedDate(dateStr)}
-                                            className={`w-full flex items-start gap-4 p-4 rounded-xl border text-left transition ${isSelected
-                                                    ? "border-blue-500 bg-blue-50"
+                                            className={`w-full flex items-start gap-4 p-4 rounded-xl border text-left transition ${
+                                                isSelected
+                                                    ? "border-nocturnal bg-nocturnal/5"
                                                     : isToday
-                                                        ? "border-blue-300 bg-blue-50/50"
-                                                        : "border-gray-100 hover:bg-gray-50"
-                                                }`}
+                                                        ? "border-nocturnal/30 bg-nocturnal/5"
+                                                        : "border-[rgba(0,0,0,0.04)] hover:bg-arctic-powder"
+                                            }`}
                                         >
                                             <div className="text-center min-w-[60px]">
-                                                <p className="text-xs text-gray-500">{DAY_NAMES[day.getDay()]}</p>
-                                                <p className={`text-2xl font-bold ${isToday ? "text-blue-600" : "text-gray-800"}`}>
+                                                <p className="text-xs text-muted">{DAY_NAMES[day.getDay()]}</p>
+                                                <p className={`text-2xl font-bold ${isToday ? "text-nocturnal" : "text-oceanic-noir"}`}>
                                                     {day.getDate()}
                                                 </p>
                                             </div>
                                             <div className="flex-1 flex flex-wrap gap-2">
                                                 {events.length === 0 ? (
-                                                    <span className="text-sm text-gray-300">No events</span>
+                                                    <span className="text-sm text-muted">No events</span>
                                                 ) : (
                                                     events.map((e) => {
                                                         const colors = TYPE_COLORS[e.type] || TYPE_COLORS.Hearing;
                                                         return (
                                                             <span
                                                                 key={e._id}
-                                                                className={`px-2 py-1 rounded text-xs font-medium ${colors.bg} ${colors.text}`}
+                                                                className={`px-2.5 py-1 rounded-lg text-xs font-medium ${colors.bg} ${colors.text}`}
                                                             >
                                                                 {e.description}
                                                             </span>
@@ -285,8 +284,8 @@ export default function CalendarPage() {
                 </div>
 
                 {/* Selected Day Details */}
-                <div className="bg-white rounded-xl shadow-md p-6">
-                    <h3 className="text-lg font-bold mb-4">
+                <div className="ld-card">
+                    <h3 className="text-base font-semibold text-oceanic-noir mb-4">
                         {selectedDate
                             ? new Date(selectedDate + "T00:00:00").toLocaleDateString("en-US", {
                                 weekday: "long",
@@ -298,9 +297,12 @@ export default function CalendarPage() {
                     </h3>
 
                     {!selectedDate ? (
-                        <p className="text-gray-400 text-sm">Click a date to see its deadlines.</p>
+                        <p className="text-muted text-sm">Click a date to see its deadlines.</p>
                     ) : selectedDeadlines.length === 0 ? (
-                        <p className="text-gray-400 text-sm">No deadlines on this date.</p>
+                        <div className="text-center py-6">
+                            <p className="text-2xl mb-1">📅</p>
+                            <p className="text-muted text-sm">No deadlines on this date.</p>
+                        </div>
                     ) : (
                         <div className="space-y-3">
                             {selectedDeadlines.map((d) => {
@@ -308,20 +310,21 @@ export default function CalendarPage() {
                                 return (
                                     <div
                                         key={d._id}
-                                        className={`p-3 rounded-lg border-l-4 ${colors.bg}`}
-                                        style={{ borderLeftColor: colors.dot.replace("bg-", "") }}
+                                        className={`p-3 rounded-xl border-l-4 ${colors.bg}`}
+                                        style={{ borderLeftColor: "var(--nocturnal)" }}
                                     >
-                                        <p className="font-semibold text-sm text-gray-800">{d.description}</p>
-                                        <p className="text-xs text-gray-500 mt-1">
-                                            {d.type} • Case #{d.case?.caseNumber}
+                                        <p className="font-medium text-sm text-oceanic-noir">{d.description}</p>
+                                        <p className="text-xs text-muted mt-1">
+                                            {d.type} · Case #{d.case?.caseNumber}
                                         </p>
                                         <span
-                                            className={`inline-block mt-1 px-2 py-0.5 rounded text-xs font-medium ${d.isCompleted
-                                                    ? "bg-gray-100 text-gray-500"
+                                            className={`inline-block mt-1.5 px-2 py-0.5 rounded-lg text-[11px] font-medium ${
+                                                d.isCompleted
+                                                    ? "bg-oceanic-noir/5 text-muted"
                                                     : d.priority === "OVERDUE"
-                                                        ? "bg-red-100 text-red-700"
-                                                        : "bg-green-100 text-green-700"
-                                                }`}
+                                                        ? "bg-deep-saffron/10 text-deep-saffron"
+                                                        : "bg-mystic-mint text-nocturnal"
+                                            }`}
                                         >
                                             {d.isCompleted ? "Completed" : d.priority}
                                         </span>

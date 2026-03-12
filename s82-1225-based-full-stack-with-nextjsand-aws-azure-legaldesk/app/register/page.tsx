@@ -32,80 +32,101 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md bg-white p-8 rounded-xl shadow">
-        <h1 className="text-2xl font-bold text-center mb-2">
-          Create your LegalDesk account
-        </h1>
-        <p className="text-center text-gray-600 mb-6">
-          Start managing legal deadlines in minutes
-        </p>
-
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4">
-            {error}
+    <div className="min-h-screen flex items-center justify-center bg-arctic-powder">
+      <div className="w-full max-w-md">
+        {/* Logo */}
+        <div className="flex items-center justify-center gap-2.5 mb-8">
+          <div className="h-10 w-10 rounded-xl bg-nocturnal text-white flex items-center justify-center text-lg">
+            ⚖️
           </div>
-        )}
+          <span className="font-semibold text-xl tracking-tight text-oceanic-noir">
+            LegalDesk
+          </span>
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            type="text"
-            placeholder="Full name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+        <div className="ld-card">
+          <h1 className="text-2xl font-bold text-center text-oceanic-noir mb-1.5 tracking-tight">
+            Create your account
+          </h1>
+          <p className="text-center text-muted text-sm mb-6">
+            Start managing legal deadlines in minutes
+          </p>
 
-          <input
-            type="email"
-            placeholder="Email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+          {error && (
+            <div className="bg-deep-saffron/10 border border-deep-saffron/20 text-deep-saffron px-4 py-3 rounded-xl mb-4 text-sm font-medium">
+              {error}
+            </div>
+          )}
 
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-oceanic-noir mb-1.5">Full Name</label>
+              <input
+                type="text"
+                placeholder="Dr. Priya Sharma"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                className="ld-input"
+              />
+            </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Select Your Role
-            </label>
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value as UserRole)}
-              className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            <div>
+              <label className="block text-sm font-medium text-oceanic-noir mb-1.5">Email</label>
+              <input
+                type="email"
+                placeholder="you@lawfirm.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="ld-input"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-oceanic-noir mb-1.5">Password</label>
+              <input
+                type="password"
+                placeholder="Create a strong password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="ld-input"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-oceanic-noir mb-1.5">
+                Your Role
+              </label>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value as UserRole)}
+                className="ld-input"
+              >
+                <option value="clerk">Clerk (Document uploads only)</option>
+                <option value="associate">Associate Lawyer (Assigned cases)</option>
+                <option value="partner">Partner (All cases, assign lawyers)</option>
+                <option value="admin">Admin (Full access)</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="ld-btn-primary w-full justify-center !py-3 !text-base"
             >
-              <option value="clerk">Clerk (Document uploads only)</option>
-              <option value="associate">Associate Lawyer (Assigned cases)</option>
-              <option value="partner">Partner (All cases, assign lawyers)</option>
-              <option value="admin">Admin (Full access)</option>
-            </select>
-          </div>
+              {loading ? "Creating account..." : "Create Account"}
+            </button>
+          </form>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50"
-          >
-            {loading ? "Creating account..." : "Sign Up"}
-          </button>
-        </form>
-
-        <p className="text-center text-sm text-gray-600 mt-4">
-          Already have an account?{" "}
-          <Link href="/login" className="text-blue-600 font-medium">
-            Sign in
-          </Link>
-        </p>
+          <p className="text-center text-sm text-muted mt-5">
+            Already have an account?{" "}
+            <Link href="/login" className="text-nocturnal font-semibold hover:text-nocturnal-dark transition">
+              Sign in
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

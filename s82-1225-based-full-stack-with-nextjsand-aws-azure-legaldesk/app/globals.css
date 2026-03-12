@@ -1,26 +1,166 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ─── LegalDesk Color Palette ─── */
+  --arctic-powder: #F1F6F4;
+  --nocturnal: #114C5A;
+  --nocturnal-dark: #0D3A45;
+  --mystic-mint: #D9E8E2;
+  --forsytha: #FFC801;
+  --deep-saffron: #FF9932;
+  --oceanic-noir: #172B36;
+
+  /* ─── Base tokens ─── */
+  --background: var(--arctic-powder);
+  --foreground: var(--oceanic-noir);
+
+  /* ─── Card system ─── */
+  --card-bg: #ffffff;
+  --card-border: rgba(0, 0, 0, 0.06);
+  --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+  --card-radius: 14px;
+  --card-padding: 24px;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-inter);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* ─── Design system colors ─── */
+  --color-arctic-powder: #F1F6F4;
+  --color-nocturnal: #114C5A;
+  --color-nocturnal-dark: #0D3A45;
+  --color-mystic-mint: #D9E8E2;
+  --color-forsytha: #FFC801;
+  --color-deep-saffron: #FF9932;
+  --color-oceanic-noir: #172B36;
+  --color-muted: rgba(23, 43, 54, 0.6);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Reusable card style ─── */
+.ld-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  padding: var(--card-padding);
+}
+
+/* ─── Heading typography ─── */
+h1, h2, h3, h4, h5, h6 {
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+/* ─── LegalDesk Input styling ─── */
+.ld-input {
+  width: 100%;
+  border: 1px solid var(--mystic-mint);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--oceanic-noir);
+  background: #ffffff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ld-input:focus {
+  outline: none;
+  border-color: var(--nocturnal);
+  box-shadow: 0 0 0 3px rgba(17, 76, 90, 0.1);
+}
+
+.ld-input::placeholder {
+  color: rgba(23, 43, 54, 0.4);
+}
+
+/* ─── Primary button ─── */
+.ld-btn-primary {
+  background: var(--nocturnal);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 22px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ld-btn-primary:hover {
+  background: var(--nocturnal-dark);
+}
+
+.ld-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.ld-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── Secondary button ─── */
+.ld-btn-secondary {
+  background: transparent;
+  color: var(--nocturnal);
+  border: 1.5px solid var(--nocturnal);
+  border-radius: 10px;
+  padding: 14px 22px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ld-btn-secondary:hover {
+  background: var(--mystic-mint);
+}
+
+/* ─── Skeleton loader ─── */
+.ld-skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s infinite;
+  border-radius: var(--card-radius);
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ─── Smooth scrollbar ─── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(23, 43, 54, 0.15);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(23, 43, 54, 0.3);
 }
